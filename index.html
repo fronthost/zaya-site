@@ -63,9 +63,10 @@ document.getElementById('launch-form').addEventListener('submit', async function
   button.disabled = true;
   status.textContent = 'Saving…';
   try {
-    var res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+    var res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
     var json = await res.json();
-    if (json.success) {
+    var ok = json && (json.success === true || json.success === 'true');
+    if (ok) {
       form.reset();
       status.textContent = "You're on the list. We'll write when Zaya is ready.";
     } else {
